@@ -92,8 +92,8 @@ export const Sidebar: React.FC = () => {
                                 <div className="space-y-1.5">
                                     <StatusRow label="Oceanografía (CDOM)" status="mock" />
                                     <StatusRow label="Clima (Open-Meteo)" status="online" />
-                                    <StatusRow label="Concesiones DIRECTEMAR" status="mock" />
-                                    <StatusRow label="SERNAPESCA" status="mock" />
+                                    <StatusRow label="Concesiones DIRECTEMAR" status="online" />
+                                    <StatusRow label="SERNAPESCA" status="online" />
                                 </div>
                             </div>
                         </div>

@@ -1,23 +1,28 @@
 import { Router } from 'express';
+import { fetchSalmonData } from '../services/salmonService.js';
+import { cache } from '../utils/cache.js';
 
 const router = Router();
+const CACHE_KEY = 'salmon_data';
+const TTL_MS = 12 * 60 * 60 * 1000; // 12 hours caching for salmon data
 
-router.get('/', (req, res) => {
-    res.json([
-        {
-            id: 'sp-001',
-            name: 'Centro Fiordo Comau BV (Proxied)',
-            company: 'Mowi Chile S.A.',
-            lat: -42.08,
-            lng: -72.50,
-            species: 'Salmón del Atlántico',
-            biomass: 4820,
-            fish: 820000,
-            sanitaryStatus: 'Sin alertas',
-            lastInspection: '2026-02-15',
-            region: 'Los Lagos',
+router.get('/', async (req, res) => {
+    try {
+        const cachedData = cache.get(CACHE_KEY, TTL_MS);
+        if (cachedData) {
+            console.log('[Salmon] Replying from cache');
+            return res.json(cachedData);
         }
-    ]);
+
+        console.log('[Salmon] Fetching data...');
+        const data = await fetchSalmonData();
+        cache.set(CACHE_KEY, data);
+
+        res.json(data);
+    } catch (err) {
+        console.error('[Salmon] Route error:', err);
+        res.status(500).json({ error: 'Failed to fetch salmon data' });
+    }
 });
 
 export default router;
